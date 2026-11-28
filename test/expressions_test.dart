@@ -263,6 +263,20 @@ void main() {
         expect(evaluator.eval(Expression.parse("'hello'.length"), {}), 5);
       });
 
+      test('literal index, call and map members', () {
+        var evaluator = ExpressionEvaluator(memberAccessors: [
+          MemberAccessor<Map>({'length': (v) => v.length}),
+          MemberAccessor<String>({'toUpperCase': (v) => v.toUpperCase}),
+          MemberAccessor<bool>({'toString': (v) => v.toString})
+        ]);
+        expect(evaluator.eval(Expression.parse('[1,2,3][0]'), {}), 1);
+        expect(
+            evaluator.eval(Expression.parse("'abc'.toUpperCase()"), {}), 'ABC');
+        expect(
+            evaluator.eval(Expression.parse("{'a': 1, 'b': 2}.length"), {}), 2);
+        expect(evaluator.eval(Expression.parse('true.toString()'), {}), 'true');
+      });
+
       test('toString member', () {
         var evaluator = ExpressionEvaluator(memberAccessors: [
           MemberAccessor<Object?>({'toString': (v) => v.toString})
