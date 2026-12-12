@@ -37,7 +37,7 @@ class ExpressionParser {
       (char(r'\') & anyOf("nrtbfv\"'\\")).pick(1).cast();
 
   String unescape(String v) => v.replaceAllMapped(
-      RegExp("\\\\[nrtbf\"']"),
+      RegExp("\\\\([nrtbfv\"'\\\\])"),
       (v) => const {
             'n': '\n',
             'r': '\r',
@@ -46,8 +46,9 @@ class ExpressionParser {
             'f': '\f',
             'v': '\v',
             "'": "'",
-            '"': '"'
-          }[v.group(0)!.substring(1)]!);
+            '"': '"',
+            '\\': '\\',
+          }[v.group(1)!]!);
 
   Parser<Literal> get sqStringLiteral => (char("'") &
           (anyOf(r"'\").neg() | escapedChar).star().flatten() &

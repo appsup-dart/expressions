@@ -194,6 +194,23 @@ void main() {
         expect(evaluator.eval(Expression.parse(e), context), r);
       });
     });
+    test('string escape sequences', () {
+      var context = <String, dynamic>{};
+      var expressions = {
+        r"'a\nb'": 'a\nb',
+        r"'a\tb'": 'a\tb',
+        r"'a\vb'": 'a\vb',
+        // An escaped backslash must evaluate to a single backslash, and the
+        // character after it must be left untouched (not re-read as an escape).
+        r"'a\\b'": 'a\\b',
+        r"'C:\\path'": 'C:\\path',
+        r'"a\\nb"': 'a\\nb',
+      };
+
+      expressions.forEach((e, r) {
+        expect(evaluator.eval(Expression.parse(e), context), r);
+      });
+    });
     test('index expressions', () {
       var context = {
         'l': [1, 2, 3],
