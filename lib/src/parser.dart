@@ -66,17 +66,23 @@ class ExpressionParser {
   Parser<Literal> get stringLiteral =>
       sqStringLiteral.or(dqStringLiteral).cast();
 
+  // Matches [name], but not as the start of a longer identifier.
+  Parser<String> _keyword(String name) => string(name)
+      .seq((word() | char(r'$')).not())
+      .map((l) => l.first as String);
+
   // Parses a boolean literal
-  Parser<Literal> get boolLiteral =>
-      (string('true') | string('false')).map((v) => Literal(v == 'true', v));
+  Parser<Literal> get boolLiteral => _keyword('true')
+      .or(_keyword('false'))
+      .map((v) => Literal(v == 'true', v));
 
   // Parses the null literal
   Parser<Literal> get nullLiteral =>
-      string('null').map((v) => Literal(null, v));
+      _keyword('null').map((v) => Literal(null, v));
 
   // Parses the this literal
   Parser<ThisExpression> get thisExpression =>
-      string('this').map((v) => ThisExpression());
+      _keyword('this').map((v) => ThisExpression());
 
   // Responsible for parsing Array literals `[1, 2, 3]`
   // This function assumes that it needs to gobble the opening bracket
@@ -211,8 +217,9 @@ class ExpressionParser {
   // e.g. `foo`, `bar.baz`, `foo['bar'].baz`
   // It also gobbles function calls:
   // e.g. `Math.acos(obj.angle)`
-  Parser<Expression> get variable =>
-      _primary.seq((memberArgument.cast() | indexArgument | callArgument).star()).map((l) {
+  Parser<Expression> get variable => _primary
+          .seq((memberArgument.cast() | indexArgument | callArgument).star())
+          .map((l) {
         var a = l[0] as Expression;
         var b = l[1] as List;
         return b.fold(a, (Expression object, argument) {
