@@ -112,7 +112,10 @@ class UnaryExpression extends SimpleExpression {
   UnaryExpression(this.operator, this.argument, {this.prefix = true});
 
   @override
-  String toString() => '$operator$argument';
+  String toTokenString() => '($this)';
+
+  @override
+  String toString() => '$operator${argument.toTokenString()}';
 }
 
 class BinaryExpression extends CompoundExpression {
@@ -129,12 +132,16 @@ class BinaryExpression extends CompoundExpression {
 
   @override
   String toString() {
-    var l = (left is BinaryExpression &&
-            (left as BinaryExpression).precedence < precedence)
+    // operators are left associative, so an equal precedence on the right
+    // needs parentheses too.
+    var l = (left is ConditionalExpression ||
+            (left is BinaryExpression &&
+                (left as BinaryExpression).precedence < precedence))
         ? '($left)'
         : '$left';
-    var r = (right is BinaryExpression &&
-            (right as BinaryExpression).precedence < precedence)
+    var r = (right is ConditionalExpression ||
+            (right is BinaryExpression &&
+                (right as BinaryExpression).precedence <= precedence))
         ? '($right)'
         : '$right';
     return '$l$operator$r';
@@ -159,5 +166,8 @@ class ConditionalExpression extends CompoundExpression {
   ConditionalExpression(this.test, this.consequent, this.alternate);
 
   @override
-  String toString() => '$test ? $consequent : $alternate';
+  String toString() {
+    var t = test is ConditionalExpression ? '($test)' : '$test';
+    return '$t ? $consequent : $alternate';
+  }
 }
